@@ -40,7 +40,7 @@ export class Snake extends Component {
         const startX = Math.floor(this.gridWidth / 2);
         const startY = Math.floor(this.gridHeight / 2);
         this.body = [{ x: startX, y: startY }];
-        this.direction = { x: 1, y: 0 }; // 初始向右
+        this.direction = { x: 0, y: 1 }; // 初始向上
         this.render();
     }
 
@@ -111,6 +111,21 @@ export class Snake extends Component {
     }
 
     /**
+     * 根据方向向量计算角度（度），使节点“上边”朝向该方向
+     */
+    private _angleFromDirection(dx: number, dy: number): number {
+        if (dx === 0 && dy === 0) {
+            return null;
+        }
+        if (dx === 0 && dy === 1) return 0;      // 上
+        if (dx === 1 && dy === 0) return -90;    // 右
+        if (dx === 0 && dy === -1) return 180;   // 下
+        if (dx === -1 && dy === 0) return 90;    // 左
+        // 理论上不会到这里（仅四方向），但以防万一：
+        return Math.atan2(dy, dx) * 180 / Math.PI - 90;
+    }
+
+    /**
      * 渲染蛇体
      */
     render() {
@@ -135,6 +150,29 @@ export class Snake extends Component {
                 0
             );
             this.segmentNodes[i].setPosition(pos);
+
+            // 计算该段应当朝向的方向
+            let dx = 0, dy = 0;
+            if (i === 0) {
+                // 头部使用当前行进方向
+                dx = this.direction.x;
+                dy = this.direction.y;
+            } else {
+                // 身体使用相对于前一段的位置差，表示它跟随的方向
+                dx = this.body[i - 1].x - this.body[i].x;
+                dy = this.body[i - 1].y - this.body[i].y;
+            }
+            let angle = this._angleFromDirection(dx, dy);
+            // 当本段与上一段重叠（dx=dy=0）时，继承上一段的角度以“隐身”
+            if (angle === null && i > 0) {
+                const prevNode = this.segmentNodes[i - 1];
+                // 读取上一段当前的欧拉角 Z 值
+                const euler = prevNode.eulerAngles;
+                angle = euler.z;
+            }
+            if (angle !== null) {
+                this.segmentNodes[i].setRotationFromEuler(0, 0, angle);
+            }
         }
     }
 }
