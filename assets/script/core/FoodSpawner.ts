@@ -1,4 +1,5 @@
 import { _decorator, Component, Node, Prefab, instantiate, director } from 'cc';
+import { ThemeManager } from '../core/ThemeManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('FoodSpawner')
@@ -69,6 +70,10 @@ export class FoodSpawner extends Component {
             if (this.foodNode) this.foodNode.destroy();
             this.foodNode = instantiate(prefab);
             this.foodNode.parent = this.node;
+            // 应用当前主题到新生成的食物节点
+            if (ThemeManager.Instance) {
+                ThemeManager.Instance.applyThemeToNode(this.foodNode);
+            }
         }
         this.foodNode.setPosition(
             this.foodPos.x * this.cellSize + this.cellSize / 2,

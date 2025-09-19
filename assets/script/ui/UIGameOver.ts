@@ -1,5 +1,6 @@
 import { _decorator, Component, Label, Node, Button, Sprite, SpriteFrame } from 'cc';
 import { GameManager } from '../core/GameManager';
+import { ThemeManager } from '../core/ThemeManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('UIGameOver')
@@ -14,14 +15,20 @@ export class UIGameOver extends Component {
     homeButton: Button = null;
     @property({ type: Sprite, tooltip: '动态图片' })
     resultSprite: Sprite = null;
-    @property({ type: SpriteFrame, tooltip: '分数0-30图片' })
-    imgBad: SpriteFrame = null;
-    @property({ type: SpriteFrame, tooltip: '分数31-60图片' })
-    imgOk: SpriteFrame = null;
-    @property({ type: SpriteFrame, tooltip: '分数60+图片' })
-    imgGood: SpriteFrame = null;
+    @property({ type: SpriteFrame, tooltip: '头像' })
+    img: SpriteFrame = null;
     @property({ type: Label, tooltip: '动态评价标签' })
     resultLabel: Label = null;
+
+    // 主题 textures-000 文案
+    textLow_000: string = '像你这样没出息的大人\n我要修正你（怒）';
+    textMid_000: string = '所以，不要停下来啊';
+    textHigh_000: string = '你也加油！我也加油！嘎啦嘎啦！';
+
+    // 主题 textures-001 文案
+    textLow_001: string = '现在的我只是游戏菜鸟\n除此之外什么也不是（墨镜）';
+    textMid_001: string = '只要我们不停下脚步\n道路就会不断延伸';
+    textHigh_001: string = '好厉害！\n和狸狸卡一起加油吧（爱心符号）';
 
     onLoad() {
         if (this.restartButton) {
@@ -41,15 +48,23 @@ export class UIGameOver extends Component {
         }
         // 动态图片和标签
         if (this.resultSprite && this.resultLabel) {
+            this.resultSprite.spriteFrame = this.img;
+            // 根据主题选择文案集
+            const theme = ThemeManager.Instance?.getCurrentTheme ? ThemeManager.Instance.getCurrentTheme() : 'textures-000';
+            let low = this.textLow_000, mid = this.textMid_000, high = this.textHigh_000;
+            if (theme === 'textures-001') {
+                low = this.textLow_001; mid = this.textMid_001; high = this.textHigh_001;
+            }
             if (score <= 30) {
-                this.resultSprite.spriteFrame = this.imgBad;
-                this.resultLabel.string = '你不行呀';
+                this.resultLabel.string = low;
             } else if (score <= 60) {
-                this.resultSprite.spriteFrame = this.imgOk;
-                this.resultLabel.string = '你行了呀';
+                this.resultLabel.string = mid;
             } else {
-                this.resultSprite.spriteFrame = this.imgGood;
-                this.resultLabel.string = '大人好强！';
+                this.resultLabel.string = high;
+            }
+            // 主题应用到新节点
+            if (ThemeManager.Instance) {
+                ThemeManager.Instance.applyThemeToNode(this.gameOverRoot);
             }
         }
     }

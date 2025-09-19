@@ -1,4 +1,5 @@
 import { _decorator, Component, Node, Prefab, instantiate, Vec3 } from 'cc';
+import { ThemeManager } from '../core/ThemeManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('Snake')
@@ -137,6 +138,10 @@ export class Snake extends Component {
             }
             const node = instantiate(prefab);
             node.parent = this.node;
+            // 主题应用到新节点
+            if (ThemeManager.Instance) {
+                ThemeManager.Instance.applyThemeToNode(node);
+            }
             this.segmentNodes.push(node);
         }
         while (this.segmentNodes.length > this.body.length) {
